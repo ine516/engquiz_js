@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영어 말하기 수행평가 연습</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a1a;
+    --text-sub: #666;
+    --text-hint: #aaa;
+    --blue: #4a7cc7;
+    --blue-bg: #eaf1fb;
+    --blue-text: #1a4a8a;
+    --green: #2d8a5e;
+    --green-bg: #e6f5ee;
+    --green-text: #1a5c3a;
+    --red: #c0392b;
+    --red-bg: #fdecea;
+    --red-text: #8b1a1a;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+  }
+
+  .label-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue-text);
+    background: var(--blue-bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  .pill-correct { background: var(--green-bg); color: var(--green-text); }
+  .pill-wrong   { background: var(--red-bg);   color: var(--red-text);   }
+  .pill-total   { background: #f0ede8;          color: #555;              }
+
+  .q-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.125rem;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .q-card.correct { border-color: var(--green); box-shadow: 0 0 0 3px rgba(45,138,94,0.08); }
+  .q-card.wrong   { border-color: var(--red);   box-shadow: 0 0 0 3px rgba(192,57,43,0.08); }
+
+  .q-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+
+  .q-num {
+    width: 24px; height: 24px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .q-num.correct { background: var(--green); }
+  .q-num.wrong   { background: var(--red); }
+
+  .q-korean { font-size: 14px; line-height: 1.65; color: var(--text); }
+
+  .q-input-row { display: flex; gap: 8px; align-items: center; }
+
+  .q-input-row input {
+    flex: 1;
+    height: 38px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .q-input-row input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(74,124,199,0.15);
+    background: #fff;
+  }
+
+  .q-input-row input:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  .btn-check {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-check:hover { background: var(--bg); border-color: var(--blue); color: var(--blue); }
+  .btn-check:active { transform: scale(0.97); }
+
+  .feedback {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.correct { background: var(--green-bg); color: var(--green-text); display: block; }
+  .feedback.wrong   { background: var(--red-bg);   color: var(--red-text);   display: block; }
+
+  .feedback .fb-title { font-weight: 700; margin-bottom: 2px; }
+  .feedback .fb-answer { font-style: italic; }
+
+  .action-row { display: flex; gap: 8px; }
+
+  .btn-primary, .btn-secondary {
+    height: 42px;
+    padding: 0 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    border: none;
+  }
+
+  .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-secondary {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-sub);
+  }
+
+  .btn-secondary:hover { background: var(--bg); color: var(--text); }
+
+  .result-box {
+    display: none;
+    margin-top: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .result-box.show { display: block; }
+
+  .result-score {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .result-score span { font-size: 22px; color: var(--text-sub); }
+
+  .result-msg {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-bottom: 1rem;
+  }
+
+  .result-bar-bg {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .result-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    background: var(--green);
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 11px;
+    color: var(--text-hint);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="label-tag">수행평가 연습</div>
+    <h1>한국어 → 영어 입력 연습</h1>
+    <p class="header-sub">한국어 문장을 읽고 영어로 입력한 뒤 확인 버튼을 누르세요.</p>
+    <div class="score-row">
+      <span class="pill pill-correct" id="cnt-correct">정답 0</span>
+      <span class="pill pill-wrong"   id="cnt-wrong">오답 0</span>
+      <span class="pill pill-total"   id="cnt-total">0 / 7</span>
+    </div>
+  </header>
+
+  <div class="q-list" id="q-list"></div>
+
+  <div class="action-row">
+    <button class="btn-primary"    onclick="checkAll()">전체 채점</button>
+    <button class="btn-secondary"  onclick="resetAll()">다시 풀기</button>
+  </div>
+
+  <div class="result-box" id="result-box">
+    <div class="result-score" id="result-score">0 <span>/ 7</span></div>
+    <div class="result-msg"   id="result-msg"></div>
+    <div class="result-bar-bg">
+      <div class="result-bar-fill" id="result-bar-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <footer>영어 말하기 수행평가 · Elon Musk 롤모델 스피치</footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    ko: "나의 롤모델은 일론 머스크이다.",
+    en: "My role model is Elon Musk.",
+    key: ["my role model is elon musk"]
+  },
+  {
+    ko: "그가 어렸을 때, 그의 부모님은 그가 여덟 살 때 이혼했고, 그는 아버지에게 심각하게 학대를 당했다.",
+    en: "When he was young, his parents divorced at the age of eight, and he was seriously abused by his father.",
+    key: ["divorced", "eight", "abused", "father"]
+  },
+  {
+    ko: "그는 학교에서 괴롭힘을 당했고, 심지어 수술까지 받아야 했다.",
+    en: "He was also bullied at school and even had to undergo surgery.",
+    key: ["bullied", "surgery"]
+  },
+  {
+    ko: "하지만 그는 이 모든 어려움을 극복하여 오늘날 세계에서 가장 유명한 CEO 중 한 명이 되었다.",
+    en: "However, he overcame all these challenges to become one of the most famous CEOs in the world today.",
+    key: ["overcame", "challenges", "famous", "ceo"]
+  },
+  {
+    ko: "그는 어린 시절 혼자서 비디오 게임을 만들 만큼 똑똑했다.",
+    en: "He was smart enough to create video games on his own as a kid.",
+    key: ["smart", "video game", "own", "kid"]
+  },
+  {
+    ko: "나는 그가 그렇게 힘든 과거를 극복했다는 것이 놀랍기 때문에 그를 선택했다.",
+    en: "I chose him because it is amazing that he overcame such a difficult past.",
+    key: ["chose", "amazing", "overcame", "difficult past"]
+  },
+  {
+    ko: "그의 삶은 나에게 매우 명확한 목표와 깊고 강한 동기를 주며, 나의 가치관을 형성하는 데 도움을 줄 것이다.",
+    en: "His life gives me very clear goals, deep strong motivation, and will help shape my values.",
+    key: ["clear goals", "motivation", "shape", "values"]
+  }
+];
+
+let checked = new Array(7).fill(false);
+let results  = new Array(7).fill(null);
+
+function normalize(s) {
+  return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function grade(idx, val) {
+  const norm = normalize(val);
+  if (!norm) return null;
+  if (norm === normalize(DATA[idx].en)) return true;
+  const matched = DATA[idx].key.filter(k => norm.includes(k.toLowerCase()));
+  return matched.length >= Math.ceil(DATA[idx].key.length * 0.5);
+}
+
+function buildCards() {
+  const list = document.getElementById('q-list');
+  list.innerHTML = '';
+  DATA.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${i}`;
+    card.innerHTML = `
+      <div class="q-top">
+        <div class="q-num" id="num-${i}">${i + 1}</div>
+        <div class="q-korean">${item.ko}</div>
+      </div>
+      <div class="q-input-row">
+        <input type="text" id="inp-${i}" placeholder="영어로 입력하세요..."
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               onkeydown="if(event.key==='Enter')checkOne(${i})">
+        <button class="btn-check" id="btn-${i}" onclick="checkOne(${i})">확인</button>
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function checkOne(i) {
+  const input = document.getElementById(`inp-${i}`);
+  const val   = input.value.trim();
+  if (!val || checked[i]) return;
+
+  const ok = grade(i, val);
+  results[i] = ok;
+  checked[i] = true;
+
+  const card = document.getElementById(`card-${i}`);
+  const num  = document.getElementById(`num-${i}`);
+  const fb   = document.getElementById(`fb-${i}`);
+  const btn  = document.getElementById(`btn-${i}`);
+
+  card.className = 'q-card ' + (ok ? 'correct' : 'wrong');
+  num.className  = 'q-num '  + (ok ? 'correct' : 'wrong');
+  fb.className   = 'feedback '+ (ok ? 'correct' : 'wrong');
+  input.disabled = true;
+  btn.disabled   = true;
+  btn.textContent = ok ? '✓' : '✗';
+
+  fb.innerHTML = ok
+    ? `<div class="fb-title">✓ 정답입니다!</div>`
+    : `<div class="fb-title">✗ 오답입니다. 모범 답안을 확인하세요.</div><div class="fb-answer">${DATA[i].en}</div>`;
+
+  updateScore();
+}
+
+function checkAll() {
+  DATA.forEach((_, i) => {
+    if (checked[i]) return;
+    const val = document.getElementById(`inp-${i}`).value.trim();
+    if (val) {
+      checkOne(i);
+    } else {
+      results[i] = false;
+      checked[i] = true;
+      const card  = document.getElementById(`card-${i}`);
+      const num   = document.getElementById(`num-${i}`);
+      const fb    = document.getElementById(`fb-${i}`);
+      const input = document.getElementById(`inp-${i}`);
+      const btn   = document.getElementById(`btn-${i}`);
+      card.className  = 'q-card wrong';
+      num.className   = 'q-num wrong';
+      fb.className    = 'feedback wrong';
+      fb.innerHTML    = `<div class="fb-title">✗ 미입력. 모범 답안을 확인하세요.</div><div class="fb-answer">${DATA[i].en}</div>`;
+      input.disabled  = true;
+      btn.disabled    = true;
+      btn.textContent = '✗';
+    }
+  });
+  updateScore();
+  showResult();
+}
+
+function updateScore() {
+  const correct = results.filter(r => r === true).length;
+  const wrong   = results.filter(r => r === false).length;
+  const total   = checked.filter(Boolean).length;
+  document.getElementById('cnt-correct').textContent = '정답 ' + correct;
+  document.getElementById('cnt-wrong').textContent   = '오답 '  + wrong;
+  document.getElementById('cnt-total').textContent   = total + ' / 7';
+}
+
+function showResult() {
+  const correct = results.filter(r => r === true).length;
+  const pct = Math.round(correct / 7 * 100);
+  const box  = document.getElementById('result-box');
+  const fill = document.getElementById('result-bar-fill');
+  document.getElementById('result-score').innerHTML = `${correct} <span>/ 7</span>`;
+  document.getElementById('result-msg').textContent =
+    pct === 100 ? '완벽해요! 시험 준비 완료! 🎉' :
+    pct >= 70   ? '잘 했어요! 틀린 문장 위주로 한 번 더 연습해보세요.' :
+                  '조금 더 연습이 필요해요. 다시 도전해봐요!';
+  box.className = 'result-box show';
+  setTimeout(() => { fill.style.width = pct + '%'; }, 50);
+}
+
+function resetAll() {
+  checked = new Array(7).fill(false);
+  results = new Array(7).fill(null);
+  document.getElementById('result-box').className = 'result-box';
+  document.getElementById('result-bar-fill').style.width = '0%';
+  buildCards();
+  updateScore();
+}
+
+buildCards();
+</script>
+</body>
+</html>
